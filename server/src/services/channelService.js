@@ -19,7 +19,8 @@ export const listChannels = () => saved.map(({ channelId, webhookId, name }) => 
 async function readChannel(channelLink) {
   const channelId = await findChannelId(channelLink);
   const videos = await fetchVideos(channelId);
-  return { channelId, name: videos[0]?.channelName || channelId, latest: videos.at(-1) };
+  if (videos.length === 0) throw new Error('This channel has no videos yet');
+  return { channelId, name: videos[0].channelName, latest: videos.at(-1) };
 }
 
 export async function addChannel({ channelLink, webhookUrl, template }) {
@@ -47,7 +48,6 @@ export async function removeChannel(channelId, webhookId) {
 
 export async function sendTest({ channelLink, webhookUrl, template }) {
   const { name, latest } = await readChannel(channelLink);
-  if (!latest) throw new Error('This channel has no videos yet');
 
   await sendAnnouncement(webhookUrl, template, {
     channel: name,
