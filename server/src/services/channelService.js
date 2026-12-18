@@ -25,22 +25,28 @@ async function readChannel(channelLink) {
   return { channelId, name: videos[0].channelName, latest: videos.at(-1) };
 }
 
+// Channels being saved right now, so two requests at once can't both get through
+const adding = new Set();
+
+// A channel can have only one webhook. Null if it already has one
 export async function addChannel({ channelLink, webhookUrl, template }) {
   const { channelId, name } = await readChannel(channelLink);
-  const row = {
-    channelId,
-    webhookId: webhookIdOf(webhookUrl),
-    name,
-    webhookUrl: encrypt(webhookUrl),
-    template,
-  };
+  if (adding.has(channelId) || saved.some((c) => c.channelId === channelId)) return null;
+  adding.add(channelId);
 
-  await db
-    .insert(channels)
-    .values(row)
-    .onConflictDoUpdate({ target: [channels.channelId, channels.webhookId], set: row });
-  await loadChannels();
-  return { channelId, name };
+  try {
+    await db.insert(channels).values({
+      channelId,
+      webhookId: webhookIdOf(webhookUrl),
+      name,
+      webhookUrl: encrypt(webhookUrl),
+      template,
+    });
+    await loadChannels();
+    return { channelId, name };
+  } finally {
+    adding.delete(channelId);
+  }
 }
 
 export async function removeChannel(channelId, webhookId) {

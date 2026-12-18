@@ -34,6 +34,10 @@ export async function create(req, res) {
     if (!data) return res.status(400).json({ message });
 
     const channel = await addChannel(data);
+    if (!channel) {
+      return res.status(409).json({ message: 'This channel already has a webhook. Remove it to add a new one' });
+    }
+
     // Records the existing videos now, so only newer uploads get posted
     checkForUploads().catch((error) => console.log(error.message));
     return res.status(201).json({ message: `Added ${channel.name}`, data: channel });
