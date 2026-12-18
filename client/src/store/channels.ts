@@ -8,7 +8,12 @@ export type ChannelInput = {
   template: string
 }
 
+export const channelKey = ({ channelId, webhookId }: Channel) =>
+  `${channelId}-${webhookId}`
+
 type ChannelStore = {
+  // the one action in progress: every button is disabled until it finishes
+  busy: string | null // "save", "test" or the key of the row being removed
   channels: Channel[]
   loading: boolean // true until the first fetch finishes
   error: string
@@ -19,6 +24,7 @@ type ChannelStore = {
 }
 
 export const useChannels = create<ChannelStore>()((set, get) => ({
+  busy: null,
   channels: [],
   loading: true,
   error: "",
@@ -33,22 +39,34 @@ export const useChannels = create<ChannelStore>()((set, get) => ({
   },
 
   createChannel: async (input) => {
-    const { message } = await api("/channels", "POST", input)
-    await get().getChannels()
-    return message
+    set({ busy: "save" })
+    try {
+      const { message } = await api("/channels", "POST", input)
+      await get().getChannels()
+      return message
+    } finally {
+      set({ busy: null })
+    }
   },
 
   testChannel: async (input) => {
-    const { message } = await api("/channels/test", "POST", input)
-    return message
+    set({ busy: "test" })
+    try {
+      const { message } = await api("/channels/test", "POST", input)
+      return message
+    } finally {
+      set({ busy: null })
+    }
   },
 
-  removeChannel: async ({ channelId, webhookId }) => {
+  removeChannel: async (channel) => {
+    const { channelId, webhookId } = channel
+    set({ busy: channelKey(channel) })
     try {
       await api(`/channels/${channelId}/${webhookId}`, "DELETE")
       await get().getChannels()
-    } catch (error) {
-      set({ error: (error as Error).message })
+    } finally {
+      set({ busy: null })
     }
   },
 }))

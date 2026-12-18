@@ -1,4 +1,6 @@
-import { useState, type FormEvent } from "react"
+import { LoaderCircleIcon } from "lucide-react"
+import { type FormEvent } from "react"
+import { toast } from "sonner"
 
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -9,9 +11,7 @@ const underline =
   "h-12 border-0 border-b px-0 text-base font-normal focus-visible:border-foreground focus-visible:ring-0 md:text-lg"
 
 export function ChannelForm() {
-  const { createChannel, testChannel } = useChannels()
-  const [message, setMessage] = useState("")
-  const [busy, setBusy] = useState(false)
+  const { busy, createChannel, testChannel } = useChannels()
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -19,16 +19,12 @@ export function ChannelForm() {
     const button = (event.nativeEvent as SubmitEvent).submitter
     const isTest = button?.getAttribute("value") === "test"
 
-    setBusy(true)
-    setMessage("Working...")
     try {
       const input = Object.fromEntries(new FormData(form)) as ChannelInput
-      setMessage(await (isTest ? testChannel : createChannel)(input))
+      toast.success(await (isTest ? testChannel : createChannel)(input))
       if (!isTest) form.reset()
     } catch (error) {
-      setMessage((error as Error).message)
-    } finally {
-      setBusy(false)
+      toast.error((error as Error).message)
     }
   }
 
@@ -39,7 +35,7 @@ export function ChannelForm() {
       </h2>
 
       <label className="block font-bold">
-        YouTube channel link <span className="text-destructive">*</span>
+        YouTube channel link or ID <span className="text-destructive">*</span>
         <Input
           name="channelLink"
           placeholder="https://www.youtube.com/@name"
@@ -73,23 +69,31 @@ export function ChannelForm() {
       </label>
 
       <div className="grid grid-cols-2 gap-3 sm:flex">
-        <Button type="submit" disabled={busy} className="h-14 px-7 text-base">
-          Save →
+        <Button
+          type="submit"
+          disabled={busy !== null}
+          className="h-14 px-7 text-base sm:w-36"
+        >
+          {busy === "save" ? (
+            <LoaderCircleIcon aria-label="Saving" className="animate-spin" />
+          ) : (
+            "Save →"
+          )}
         </Button>
         <Button
           type="submit"
           value="test"
           variant="outline"
-          disabled={busy}
-          className="h-14 px-7 text-base"
+          disabled={busy !== null}
+          className="h-14 px-7 text-base sm:w-36"
         >
-          Send test
+          {busy === "test" ? (
+            <LoaderCircleIcon aria-label="Sending" className="animate-spin" />
+          ) : (
+            "Send test"
+          )}
         </Button>
       </div>
-
-      <p role="status" className="font-hand text-3xl text-destructive">
-        {message}
-      </p>
     </form>
   )
 }

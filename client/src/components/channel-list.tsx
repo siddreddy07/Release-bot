@@ -1,8 +1,21 @@
+import { LoaderCircleIcon } from "lucide-react"
+import { toast } from "sonner"
+
 import { Button } from "@/components/ui/button"
-import { useChannels } from "@/store/channels"
+import type { Channel } from "@/lib/api"
+import { channelKey, useChannels } from "@/store/channels"
 
 export function ChannelList() {
-  const { channels, loading, error, removeChannel } = useChannels()
+  const { busy, channels, loading, error, removeChannel } = useChannels()
+
+  async function remove(channel: Channel) {
+    try {
+      await removeChannel(channel)
+      toast.success(`Removed ${channel.name}`)
+    } catch (error) {
+      toast.error((error as Error).message)
+    }
+  }
 
   return (
     <section className="py-14 sm:py-20">
@@ -32,7 +45,7 @@ export function ChannelList() {
         <ul className="divide-y border-y">
           {channels.map((channel, index) => (
             <li
-              key={`${channel.channelId}-${channel.webhookId}`}
+              key={channelKey(channel)}
               className="flex items-center gap-4 py-5"
             >
               <span className="w-8 font-mono text-sm text-destructive sm:w-16">
@@ -43,10 +56,18 @@ export function ChannelList() {
               </span>
               <Button
                 variant="ghost"
-                className="h-11 px-3"
-                onClick={() => removeChannel(channel)}
+                className="h-11 w-20"
+                disabled={busy !== null}
+                onClick={() => remove(channel)}
               >
-                Remove
+                {busy === channelKey(channel) ? (
+                  <LoaderCircleIcon
+                    aria-label="Removing"
+                    className="animate-spin"
+                  />
+                ) : (
+                  "Remove"
+                )}
               </Button>
             </li>
           ))}

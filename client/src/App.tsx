@@ -3,6 +3,7 @@ import { useEffect } from "react"
 import { ChannelForm } from "@/components/channel-form"
 import { ChannelList } from "@/components/channel-list"
 import { Hero } from "@/components/hero"
+import { Toaster } from "@/components/ui/sonner"
 import { useChannels } from "@/store/channels"
 
 export default function App() {
@@ -24,6 +25,8 @@ export default function App() {
         <ChannelForm />
         <ChannelList />
       </main>
+
+      <Toaster />
     </>
   )
 }

@@ -4,7 +4,6 @@
 @import "@fontsource-variable/plus-jakarta-sans";
 @import "@fontsource/dm-mono/400.css";
 @import "@fontsource/dm-mono/500.css";
-@import "@fontsource/caveat";
 
 /* light only: stops dark: styles following the system theme */
 @custom-variant dark (&:is(.dark *));
@@ -12,7 +11,6 @@
 @theme inline {
   --font-sans: "Plus Jakarta Sans Variable", sans-serif;
   --font-mono: "DM Mono", monospace;
-  --font-hand: "Caveat", cursive;
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-primary: var(--primary);
