@@ -1,30 +1,16 @@
-import { useEffect, useState } from "react"
+import { useEffect } from "react"
 
 import { ChannelForm } from "@/components/channel-form"
 import { ChannelList } from "@/components/channel-list"
 import { Hero } from "@/components/hero"
-import { api, type Channel } from "@/lib/api"
-
-const getChannels = () =>
-  api<Channel[]>("/channels").then((result) => result.data ?? [])
+import { useChannels } from "@/store/channels"
 
 export default function App() {
-  const [channels, setChannels] = useState<Channel[]>([])
-  const [error, setError] = useState("")
-
-  const showError = (error: Error) => setError(error.message)
-  const load = () => getChannels().then(setChannels).catch(showError)
+  const getChannels = useChannels((state) => state.getChannels)
 
   useEffect(() => {
-    getChannels().then(setChannels).catch(showError)
-  }, [])
-
-  async function remove({ channelId, webhookId }: Channel) {
-    setError("")
-    await api(`/channels/${channelId}/${webhookId}`, "DELETE")
-      .then(load)
-      .catch(showError)
-  }
+    getChannels()
+  }, [getChannels])
 
   return (
     <>
@@ -35,9 +21,8 @@ export default function App() {
 
       <main className="mx-auto max-w-3xl px-6 pb-10">
         <Hero />
-        <ChannelForm onSaved={load} />
-        {error && <p className="text-destructive mt-6">{error}</p>}
-        <ChannelList channels={channels} onRemove={remove} />
+        <ChannelForm />
+        <ChannelList />
       </main>
     </>
   )

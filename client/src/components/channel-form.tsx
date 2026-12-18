@@ -3,12 +3,13 @@ import { useState, type FormEvent } from "react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
-import { api } from "@/lib/api"
+import { useChannels, type ChannelInput } from "@/store/channels"
 
 const underline =
   "h-12 border-0 border-b px-0 text-lg font-normal focus-visible:border-foreground focus-visible:ring-0 md:text-lg"
 
-export function ChannelForm({ onSaved }: { onSaved: () => void }) {
+export function ChannelForm() {
+  const { createChannel, testChannel } = useChannels()
   const [message, setMessage] = useState("")
   const [busy, setBusy] = useState(false)
 
@@ -21,16 +22,9 @@ export function ChannelForm({ onSaved }: { onSaved: () => void }) {
     setBusy(true)
     setMessage("Working...")
     try {
-      const result = await api(
-        isTest ? "/channels/test" : "/channels",
-        "POST",
-        Object.fromEntries(new FormData(form))
-      )
-      setMessage(result.message)
-      if (!isTest) {
-        form.reset()
-        onSaved()
-      }
+      const input = Object.fromEntries(new FormData(form)) as ChannelInput
+      setMessage(await (isTest ? testChannel : createChannel)(input))
+      if (!isTest) form.reset()
     } catch (error) {
       setMessage((error as Error).message)
     } finally {
@@ -40,7 +34,9 @@ export function ChannelForm({ onSaved }: { onSaved: () => void }) {
 
   return (
     <form onSubmit={submit} className="space-y-10">
-      <h2 className="text-5xl font-bold tracking-tight">Add a channel.</h2>
+      <h2 className="text-5xl font-bold tracking-tight">
+        Add a channel.
+      </h2>
 
       <label className="block font-bold">
         YouTube channel link <span className="text-destructive">*</span>
@@ -65,14 +61,14 @@ export function ChannelForm({ onSaved }: { onSaved: () => void }) {
 
       <label className="block font-bold">
         Message
-        <span className="text-muted-foreground block text-sm font-normal">
+        <span className="block text-sm font-normal text-muted-foreground">
           Optional. You can use {"{channel}, {title} and {url}"}.
         </span>
         <Textarea
           name="template"
           maxLength={1500}
           placeholder={"🎬 **{channel}** just uploaded: **{title}**\n{url}"}
-          className="focus-visible:border-foreground mt-3 min-h-32 p-4 text-lg font-normal focus-visible:ring-0 md:text-lg"
+          className="mt-3 min-h-32 p-4 text-lg font-normal focus-visible:border-foreground focus-visible:ring-0 md:text-lg"
         />
       </label>
 
@@ -91,7 +87,7 @@ export function ChannelForm({ onSaved }: { onSaved: () => void }) {
         </Button>
       </div>
 
-      <p role="status" className="font-hand text-destructive text-3xl">
+      <p role="status" className="font-hand text-3xl text-destructive">
         {message}
       </p>
     </form>

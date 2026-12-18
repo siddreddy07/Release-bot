@@ -1,12 +1,14 @@
 import { Button } from "@/components/ui/button"
-import type { Channel } from "@/lib/api"
+import { useChannels } from "@/store/channels"
 
-type Props = { channels: Channel[]; onRemove: (channel: Channel) => void }
+export function ChannelList() {
+  const { channels, error, removeChannel } = useChannels()
 
-export function ChannelList({ channels, onRemove }: Props) {
   return (
     <section className="py-20">
       <h2 className="mb-8 text-3xl font-bold tracking-tight">Watching.</h2>
+
+      {error && <p className="mb-4 text-destructive">{error}</p>}
 
       {channels.length === 0 ? (
         <p className="text-muted-foreground">No channels yet.</p>
@@ -17,13 +19,17 @@ export function ChannelList({ channels, onRemove }: Props) {
               key={`${channel.channelId}-${channel.webhookId}`}
               className="flex items-center gap-4 py-5"
             >
-              <span className="text-destructive w-16 font-mono text-sm">
+              <span className="w-16 font-mono text-sm text-destructive">
                 {String(index + 1).padStart(2, "0")}
               </span>
               <span className="min-w-0 flex-1 truncate text-xl font-bold">
                 {channel.name}
               </span>
-              <Button variant="ghost" onClick={() => onRemove(channel)}>
+              <Button
+                variant="ghost"
+                
+                onClick={() => removeChannel(channel)}
+              >
                 Remove
               </Button>
             </li>
