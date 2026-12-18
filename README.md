@@ -4,28 +4,53 @@ Announces new YouTube uploads in Discord. Paste a channel link and a Discord web
 
 ## Setup
 
-You need Node.js 22 or newer and a [Neon](https://neon.com) database.
+You need Node.js 22.12 or newer and a [Neon](https://neon.com) database.
 
-1. Install:
-   ```
-   npm install
-   ```
-2. Create a `.env` file:
-   ```
-   DATABASE_URL=your-neon-connection-string
-   ENCRYPTION_KEY=64-character-key
-   PORT=3000
-   ```
-   Make a key with:
-   ```
-   node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
-   ```
-3. Create the tables and start:
-   ```
-   npm run db:push
-   npm start
-   ```
-4. Open `http://localhost:3000`, paste your YouTube channel link and Discord webhook, click **Send test**, then **Save**.
+### 1. Server
+
+```
+cd server
+npm install
+```
+
+Create `server/.env`:
+
+```
+DATABASE_URL=your-neon-connection-string
+ENCRYPTION_KEY=64-character-key
+PORT=8080
+CLIENT_URL=http://localhost:5173
+```
+
+Make a key with:
+
+```
+node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
+```
+
+Create the tables and start:
+
+```
+npm run db:push
+npm start
+```
+
+### 2. Client
+
+In a second terminal:
+
+```
+cd client
+npm install
+```
+
+Copy `.env.example` to `.env` (it holds `VITE_API_URL`, the server address), then:
+
+```
+npm run dev
+```
+
+Open `http://localhost:5173`, paste your YouTube channel link and Discord webhook, click **Send test**, then **Save**.
 
 To get a webhook in Discord: right-click a channel, then **Edit Channel > Integrations > Webhooks**.
 
@@ -55,13 +80,15 @@ In a custom message you can use `{channel}`, `{title}` and `{url}`.
 ## Folders
 
 ```
-src/
-  index.js       starts the server and the 5 minute timer
-  db.js          database tables
-  routes/        URLs
-  controllers/   request handling
-  services/      YouTube, Discord, encryption and main logic
-  public/        setup page
+client/          React, Vite, Tailwind, shadcn
+  src/components/  hero, channel form, channel list
+  src/lib/api.ts   calls the server
+server/          Node, Express, Drizzle
+  src/index.js     starts the server and the 5 minute timer
+  src/db.js        database tables
+  src/routes/      URLs
+  src/controllers/ request handling
+  src/services/    YouTube, Discord, encryption and main logic
 ```
 
 ## Limitations
@@ -72,4 +99,4 @@ src/
 - A crash right after posting can post the same video again.
 - Run only one copy at a time.
 
-Built with Node.js, Express, Neon Postgres, Drizzle and Zod, with help from Claude Code.
+Built with React, Node.js, Express, Neon Postgres, Drizzle and Zod, with help from Claude Code.

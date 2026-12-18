@@ -1,9 +1,14 @@
 node_modules/
+dist/
 .env
 .env.*
+!.env.example
 *.log
-.vscode/
 .claude/
+.vscode/
 .DS_Store
+
+# private
+references/
 *.md
 !README.md
