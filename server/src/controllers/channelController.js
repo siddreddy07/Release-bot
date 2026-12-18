@@ -48,7 +48,9 @@ export async function test(req, res) {
     const { data, message } = readBody(req);
     if (!data) return res.status(400).json({ message });
 
-    await sendTest(data);
+    const sent = await sendTest(data);
+    if (!sent) return res.status(409).json({ message: 'A test was already sent for this channel and webhook' });
+
     return res.status(200).json({ message: 'Test message sent. Check Discord' });
   } catch (error) {
     console.log(`Could not send test: ${error.message}`);

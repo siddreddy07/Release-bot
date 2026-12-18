@@ -18,7 +18,7 @@ export async function loadAnnouncements() {
 }
 
 export function getAnnouncements(status) {
-  const rows = [...saved.values()];
+  const rows = [...saved.values()].filter((row) => row.status !== 'test');
   return status ? rows.filter((row) => row.status === status) : rows;
 }
 
@@ -27,7 +27,7 @@ async function findNewVideos(channel) {
   console.log(`Checked ${channel.name}`);
   // On the first check, remember old videos without announcing them
   const firstCheck = ![...saved.values()].some(
-    (row) => row.channelId === channel.channelId && row.webhook === channel.webhookId,
+    (row) => row.status !== 'test' && row.channelId === channel.channelId && row.webhook === channel.webhookId,
   );
 
   const rows = videos
