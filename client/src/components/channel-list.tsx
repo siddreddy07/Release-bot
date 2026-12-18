@@ -5,7 +5,7 @@ export function ChannelList() {
   const { channels, error, removeChannel } = useChannels()
 
   return (
-    <section className="py-20">
+    <section className="py-14 sm:py-20">
       <h2 className="mb-8 text-3xl font-bold tracking-tight">Watching.</h2>
 
       {error && <p className="mb-4 text-destructive">{error}</p>}
@@ -19,15 +19,15 @@ export function ChannelList() {
               key={`${channel.channelId}-${channel.webhookId}`}
               className="flex items-center gap-4 py-5"
             >
-              <span className="w-16 font-mono text-sm text-destructive">
+              <span className="w-8 font-mono text-sm text-destructive sm:w-16">
                 {String(index + 1).padStart(2, "0")}
               </span>
-              <span className="min-w-0 flex-1 truncate text-xl font-bold">
+              <span className="min-w-0 flex-1 truncate text-lg font-bold sm:text-xl">
                 {channel.name}
               </span>
               <Button
                 variant="ghost"
-                
+                className="h-11 px-3"
                 onClick={() => removeChannel(channel)}
               >
                 Remove

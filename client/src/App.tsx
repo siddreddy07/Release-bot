@@ -14,12 +14,12 @@ export default function App() {
 
   return (
     <>
-      <header className="fixed inset-x-0 top-0 z-10 flex justify-between p-4 font-mono text-sm font-medium backdrop-blur-[2px]">
+      <header className="fixed inset-x-0 top-0 z-10 flex justify-between px-5 py-4 font-mono text-sm font-medium backdrop-blur-[2px] sm:px-8">
         <span>release bot</span>
         <span>youtube → discord</span>
       </header>
 
-      <main className="mx-auto max-w-3xl px-6 pb-10">
+      <main className="mx-auto max-w-3xl px-5 pb-10 sm:px-8">
         <Hero />
         <ChannelForm />
         <ChannelList />

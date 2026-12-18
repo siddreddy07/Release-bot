@@ -6,7 +6,7 @@ import { Textarea } from "@/components/ui/textarea"
 import { useChannels, type ChannelInput } from "@/store/channels"
 
 const underline =
-  "h-12 border-0 border-b px-0 text-lg font-normal focus-visible:border-foreground focus-visible:ring-0 md:text-lg"
+  "h-12 border-0 border-b px-0 text-base font-normal focus-visible:border-foreground focus-visible:ring-0 md:text-lg"
 
 export function ChannelForm() {
   const { createChannel, testChannel } = useChannels()
@@ -34,7 +34,7 @@ export function ChannelForm() {
 
   return (
     <form onSubmit={submit} className="space-y-10">
-      <h2 className="text-5xl font-bold tracking-tight">
+      <h2 className="text-4xl font-bold tracking-tight sm:text-5xl">
         Add a channel.
       </h2>
 
@@ -68,11 +68,11 @@ export function ChannelForm() {
           name="template"
           maxLength={1500}
           placeholder={"🎬 **{channel}** just uploaded: **{title}**\n{url}"}
-          className="mt-3 min-h-32 p-4 text-lg font-normal focus-visible:border-foreground focus-visible:ring-0 md:text-lg"
+          className="mt-3 min-h-32 p-4 text-base font-normal focus-visible:border-foreground focus-visible:ring-0 md:text-lg"
         />
       </label>
 
-      <div className="flex flex-wrap items-center gap-3">
+      <div className="grid grid-cols-2 gap-3 sm:flex">
         <Button type="submit" disabled={busy} className="h-14 px-7 text-base">
           Save →
         </Button>
