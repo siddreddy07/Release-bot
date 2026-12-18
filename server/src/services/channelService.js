@@ -2,7 +2,7 @@ import { and, eq } from 'drizzle-orm';
 import { announcements, channels, db } from '../db.js';
 import { decrypt, encrypt } from './cryptoService.js';
 import { sendAnnouncement } from './discordService.js';
-import { fetchVideos, findChannelId } from './youtubeService.js';
+import { fetchVideos, findChannelId, InputError } from './youtubeService.js';
 
 // Kept in memory, so Neon is not asked on every check
 let saved = [];
@@ -21,7 +21,7 @@ const webhookIdOf = (webhookUrl) => webhookUrl.match(/webhooks\/(\d+)/)[1];
 async function readChannel(channelLink) {
   const channelId = await findChannelId(channelLink);
   const videos = await fetchVideos(channelId);
-  if (videos.length === 0) throw new Error('This channel has no videos yet');
+  if (videos.length === 0) throw new InputError('This channel has no videos yet');
   return { channelId, name: videos[0].channelName, latest: videos.at(-1) };
 }
 

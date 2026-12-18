@@ -1,9 +1,10 @@
 import { z } from 'zod';
 import { checkForUploads } from '../services/announcementService.js';
 import { addChannel, listChannels, removeChannel, sendTest } from '../services/channelService.js';
+import { InputError } from '../services/youtubeService.js';
 
 const channelSchema = z.object({
-  channelLink: z.string().trim().min(1, 'Enter the YouTube channel link'),
+  channelLink: z.string().trim().min(1, 'Enter a YouTube channel link or channel ID'),
   webhookUrl: z
     .string()
     .trim()
@@ -43,6 +44,7 @@ export async function create(req, res) {
     return res.status(201).json({ message: `Added ${channel.name}`, data: channel });
   } catch (error) {
     console.log(`Could not add channel: ${error.message}`);
+    if (error instanceof InputError) return res.status(400).json({ message: error.message });
     return res.status(500).json({ message: 'Could not add the channel. Check the link and try again' });
   }
 }
@@ -58,6 +60,7 @@ export async function test(req, res) {
     return res.status(200).json({ message: 'Test message sent. Check Discord' });
   } catch (error) {
     console.log(`Could not send test: ${error.message}`);
+    if (error instanceof InputError) return res.status(400).json({ message: error.message });
     return res.status(500).json({ message: 'Could not send. Check the channel link and webhook' });
   }
 }
