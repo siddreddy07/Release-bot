@@ -1,5 +1,5 @@
+import cors from 'cors';
 import express from 'express';
-import { fileURLToPath } from 'node:url';
 import announcementRoutes from './routes/announcementRoutes.js';
 import channelRoutes from './routes/channelRoutes.js';
 import { loadChannels } from './services/channelService.js';
@@ -9,8 +9,8 @@ const PORT = process.env.PORT || 3000;
 const CHECK_EVERY = 5 * 60 * 1000;
 
 const app = express();
+app.use(cors({ origin: process.env.CLIENT_URL || 'http://localhost:5173' }));
 app.use(express.json());
-app.use(express.static(fileURLToPath(new URL('./public', import.meta.url)))); // setup page
 app.get('/health', (req, res) => res.status(200).json({ message: 'OK' }));
 app.use(announcementRoutes);
 app.use(channelRoutes);
