@@ -14,7 +14,7 @@ export default function App() {
 
   return (
     <>
-      <header className="flex justify-between p-4 font-mono text-sm font-medium">
+      <header className="fixed inset-x-0 top-0 z-10 flex justify-between p-4 font-mono text-sm font-medium backdrop-blur-[2px]">
         <span>release bot</span>
         <span>youtube → discord</span>
       </header>
