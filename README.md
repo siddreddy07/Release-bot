@@ -1,6 +1,6 @@
 # Release Bot
 
-Announces new YouTube uploads in Discord. Paste a channel link and a Discord webhook, and it does the rest.
+Announces new YouTube uploads in Discord. Paste a channel link or channel ID and a Discord webhook, and it does the rest.
 
 ## Setup
 
@@ -70,8 +70,8 @@ In a custom message you can use `{channel}`, `{title}` and `{url}`.
 | Route | What it does |
 |---|---|
 | `GET /channels` | List channels |
-| `POST /channels` | Add a channel |
-| `POST /channels/test` | Send a test message |
+| `POST /channels` | Add a channel, one webhook per channel |
+| `POST /channels/test` | Send a test message, once per channel and webhook |
 | `DELETE /channels/:channelId/:webhookId` | Remove a channel |
 | `GET /announcements` | List videos and their status |
 | `POST /check` | Check now |
@@ -99,5 +99,7 @@ server/          Node, Express, Drizzle
 - Videos older than 48 hours are not posted, so a long downtime misses some.
 - A crash right after posting can post the same video again.
 - Run only one copy at a time.
+- One webhook per YouTube channel. To change the webhook or message, remove the channel and add it again.
+- One test message per channel and webhook, even after removing the channel.
 
 Built with React, Node.js, Express, Neon Postgres, Drizzle and Zod, with help from Claude Code.
