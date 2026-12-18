@@ -83,6 +83,7 @@ In a custom message you can use `{channel}`, `{title}` and `{url}`.
 client/          React, Vite, Tailwind, shadcn
   src/components/  hero, channel form, channel list
   src/lib/api.ts   calls the server
+  src/store/       channel list state (Zustand)
 server/          Node, Express, Drizzle
   src/index.js     starts the server and the 5 minute timer
   src/db.js        database tables
