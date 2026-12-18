@@ -10,6 +10,7 @@ export type ChannelInput = {
 
 type ChannelStore = {
   channels: Channel[]
+  loading: boolean // true until the first fetch finishes
   error: string
   getChannels: () => Promise<void> // GET /channels
   createChannel: (input: ChannelInput) => Promise<string> // POST /channels
@@ -19,14 +20,15 @@ type ChannelStore = {
 
 export const useChannels = create<ChannelStore>()((set, get) => ({
   channels: [],
+  loading: true,
   error: "",
 
   getChannels: async () => {
     try {
       const { data = [] } = await api<Channel[]>("/channels")
-      set({ channels: data, error: "" })
+      set({ channels: data, error: "", loading: false })
     } catch (error) {
-      set({ error: (error as Error).message })
+      set({ error: (error as Error).message, loading: false })
     }
   },
 
