@@ -2,8 +2,6 @@ import { drizzle } from 'drizzle-orm/node-postgres';
 import { pgTable, primaryKey, text } from 'drizzle-orm/pg-core';
 import pg from 'pg';
 
-process.loadEnvFile();
-
 // Which YouTube channel posts to which Discord webhook
 export const channels = pgTable(
   'channels',
