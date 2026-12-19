@@ -28,8 +28,8 @@ export async function findChannelId(input) {
   return found;
 }
 
-// Returns the channel's latest videos, oldest first
-export async function fetchVideos(channelId) {
+// Returns the channel's name and its latest videos, oldest first
+export async function fetchFeed(channelId) {
   const res = await fetch(`https://www.youtube.com/feeds/videos.xml?channel_id=${channelId}`, {
     signal: AbortSignal.timeout(10000),
   });
@@ -40,12 +40,16 @@ export async function fetchVideos(channelId) {
   const entries = xml.match(/<entry>[\s\S]*?<\/entry>/g) ?? [];
   const read = (entry, tag) => entry.match(new RegExp(`<${tag}>([\\s\\S]*?)</${tag}>`))?.[1] ?? '';
 
-  return entries
+  const videos = entries
     .map((entry) => ({
       videoId: read(entry, 'yt:videoId'),
-      channelName: decode(read(entry, 'name')),
       title: decode(read(entry, 'title')),
       publishedAt: new Date(read(entry, 'published')),
     }))
     .reverse();
+
+  // The first <name> is the channel's, and it is there even with no videos
+  return { name: decode(read(xml, 'name')), videos };
 }
+
+export const fetchVideos = async (channelId) => (await fetchFeed(channelId)).videos;
