@@ -22,6 +22,13 @@ PORT=8080
 CLIENT_URL=http://localhost:5173
 ```
 
+| Variable | Required | What it is |
+|---|---|---|
+| `DATABASE_URL` | Yes | Neon Postgres connection string |
+| `ENCRYPTION_KEY` | Yes | 64 hex characters, used to encrypt webhook URLs |
+| `PORT` | No | Server port, `3000` if not set. Use `8080` to match the client |
+| `CLIENT_URL` | No | Client address allowed by CORS, `http://localhost:5173` if not set |
+
 Make a key with:
 
 ```
@@ -44,7 +51,17 @@ cd client
 npm install
 ```
 
-Copy `.env.example` to `.env` (it holds `VITE_API_URL`, the server address), then:
+Create `client/.env` (or copy `.env.example`):
+
+```
+VITE_API_URL=http://localhost:8080
+```
+
+| Variable | Required | What it is |
+|---|---|---|
+| `VITE_API_URL` | No | Server address, `http://localhost:8080` if not set |
+
+Then:
 
 ```
 npm run dev
