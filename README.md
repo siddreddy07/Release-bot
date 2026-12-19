@@ -85,7 +85,7 @@ client/          React, Vite, Tailwind, shadcn
   src/lib/api.ts   calls the server
   src/store/       channel list state (Zustand)
 server/          Node, Express, Drizzle
-  src/index.js     starts the server and the 5 minute timer
+  src/index.js     starts the server and the 5 minute cron job
   src/db.js        database tables
   src/routes/      URLs
   src/controllers/ request handling
